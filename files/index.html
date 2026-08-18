@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FLUX — Controle de Caixa</title>
+
+<!-- PWA -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0B0E13">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- =========================================================
+     HTML — FLUX (Controle de Caixa V2 + V3 PWA)
+     ========================================================= -->
+<div class="app">
+
+  <header class="top">
+    <div class="marca">
+      <span class="marca-nome">FLUX</span>
+      <span class="marca-tag">Controle de caixa</span>
+    </div>
+    <p class="subtitulo">Controle de caixa simples e rápido.</p>
+
+    <!-- Barra de ações: backup e instalação -->
+    <div class="barra-acoes">
+      <button type="button" class="btn ghost btn-pequeno" id="btnExportar">Exportar Backup</button>
+      <button type="button" class="btn ghost btn-pequeno" id="btnImportar">Importar Backup</button>
+      <input type="file" id="inputImportar" accept="application/json,.json" hidden>
+      <button type="button" class="btn ghost btn-pequeno oculto" id="btnInstalar">Instalar aplicativo</button>
+    </div>
+    <div class="aviso-backup" id="avisoBackup"></div>
+  </header>
+
+  <!-- Hero: saldo em destaque -->
+  <section class="hero-saldo">
+    <div class="saldo-label">Saldo atual</div>
+    <div class="saldo-valor" id="valorSaldo">R$ 0,00</div>
+
+    <div class="stats-mini">
+      <div class="stat-mini entrada">
+        <span class="stat-icone">+</span>
+        <span class="stat-texto">
+          <span class="stat-rotulo">Entradas</span>
+          <span class="stat-valor" id="valorTotalEntradas">R$ 0,00</span>
+        </span>
+      </div>
+      <div class="stat-mini saida">
+        <span class="stat-icone">−</span>
+        <span class="stat-texto">
+          <span class="stat-rotulo">Saídas</span>
+          <span class="stat-valor" id="valorTotalSaidas">R$ 0,00</span>
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Entradas e Saídas -->
+  <section class="secoes">
+
+    <!-- Entradas -->
+    <div class="secao entradas">
+      <h2 class="secao-titulo"><span class="marcador-icone">+</span>Entradas</h2>
+
+      <form class="form-lancamento" id="formEntrada">
+        <div class="campo">
+          <label for="fonteEntrada">Fonte</label>
+          <input type="text" id="fonteEntrada" placeholder="Ex.: Cliente João" autocomplete="off">
+        </div>
+        <div class="linha-campos">
+          <div class="campo">
+            <label for="valorEntrada">Valor (R$)</label>
+            <input type="number" id="valorEntrada" placeholder="0,00" min="0" step="0.01">
+          </div>
+          <div class="campo">
+            <label for="dataEntrada">Data</label>
+            <input type="date" id="dataEntrada">
+          </div>
+        </div>
+        <div class="campo">
+          <label for="categoriaEntrada">Categoria</label>
+          <select id="categoriaEntrada"></select>
+        </div>
+        <div class="erro" id="erroEntrada">Preencha a fonte e um valor maior que zero.</div>
+        <button type="submit" class="btn entrada">+ Adicionar entrada</button>
+      </form>
+
+      <ul class="lista" id="listaEntradas"></ul>
+    </div>
+
+    <!-- Saídas -->
+    <div class="secao saidas">
+      <h2 class="secao-titulo"><span class="marcador-icone">−</span>Saídas</h2>
+
+      <form class="form-lancamento" id="formSaida">
+        <div class="campo">
+          <label for="descricaoSaida">Descrição</label>
+          <input type="text" id="descricaoSaida" placeholder="Ex.: Compra de material" autocomplete="off">
+        </div>
+        <div class="linha-campos">
+          <div class="campo">
+            <label for="valorSaida">Valor (R$)</label>
+            <input type="number" id="valorSaida" placeholder="0,00" min="0" step="0.01">
+          </div>
+          <div class="campo">
+            <label for="dataSaida">Data</label>
+            <input type="date" id="dataSaida">
+          </div>
+        </div>
+        <div class="campo">
+          <label for="categoriaSaida">Categoria</label>
+          <select id="categoriaSaida"></select>
+        </div>
+        <div class="erro" id="erroSaida">Preencha a descrição e um valor maior que zero.</div>
+        <button type="submit" class="btn saida">− Adicionar saída</button>
+      </form>
+
+      <ul class="lista" id="listaSaidas"></ul>
+    </div>
+
+  </section>
+</div>
+
+<!-- Modal de edição -->
+<div class="overlay" id="overlayEdicao">
+  <div class="modal">
+    <h3>Editar lançamento</h3>
+    <form id="formEdicao">
+      <div class="campo" style="margin-bottom:12px;">
+        <label id="edicaoNomeLabel" for="edicaoNome">Nome</label>
+        <input type="text" id="edicaoNome" autocomplete="off">
+      </div>
+      <div class="linha-campos" style="margin-bottom:12px;">
+        <div class="campo">
+          <label for="edicaoValor">Valor (R$)</label>
+          <input type="number" id="edicaoValor" min="0" step="0.01">
+        </div>
+        <div class="campo">
+          <label for="edicaoData">Data</label>
+          <input type="date" id="edicaoData">
+        </div>
+      </div>
+      <div class="campo" style="margin-bottom:12px;">
+        <label for="edicaoCategoria">Categoria</label>
+        <select id="edicaoCategoria"></select>
+      </div>
+      <div class="erro" id="erroEdicao">Preencha o nome e um valor maior que zero.</div>
+      <div class="modal-acoes">
+        <button type="button" class="btn ghost" id="btnCancelarEdicao">Cancelar</button>
+        <button type="submit" class="btn entrada" id="btnSalvarEdicao">Salvar alterações</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal de confirmação de exclusão -->
+<div class="overlay" id="overlayExclusao">
+  <div class="modal modal-pequeno">
+    <h3>Tem certeza que deseja excluir este lançamento?</h3>
+    <p class="modal-texto">Essa ação não pode ser desfeita.</p>
+    <div class="modal-acoes">
+      <button type="button" class="btn ghost" id="btnCancelarExclusao">Cancelar</button>
+      <button type="button" class="btn saida" id="btnConfirmarExclusao">Excluir</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de confirmação de importação de backup -->
+<div class="overlay" id="overlayImportacao">
+  <div class="modal modal-pequeno">
+    <h3>Importar backup?</h3>
+    <p class="modal-texto">Importar este backup substituirá os dados atuais. Deseja continuar?</p>
+    <div class="modal-acoes">
+      <button type="button" class="btn ghost" id="btnCancelarImportacao">Cancelar</button>
+      <button type="button" class="btn entrada" id="btnConfirmarImportacao">Importar</button>
+    </div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
